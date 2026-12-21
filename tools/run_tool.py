@@ -47,19 +47,14 @@ def lighthouse():
 
 def linkchecker():
     sh([sys.executable, "-m", "pip", "install", "--quiet", "linkchecker"], 300)
-    r = sh(["linkchecker", "-r", "3", "-t", "10", "--timeout", "15", "--no-warnings", "-F", "csv/utf-8/out/links.csv", SITE + "/"], 1500)
-    rows = []
-    try:
-        txt = "\n".join(l for l in open("out/links.csv", encoding="utf-8", errors="replace") if not l.startswith("#") and l.strip())
-        rows = list(csv.DictReader(io.StringIO(txt), delimiter=";"))
-    except Exception:
-        pass
-    bad = [r for r in rows if (r.get("valid") or "").strip().lower() in ("false", "0")]
-    summary = {"checked": len(rows), "broken": len(bad)}
-    if not rows:
-        summary["error"] = ((r.stderr or "") + (r.stdout or ""))[-400:]
-    lines = ["%s  <-  %s  (%s)" % (r.get("urlname"), r.get("parentname"), (r.get("result") or "").strip()) for r in bad[:500]]
-    save("done" if rows else "failed", summary, "\n".join(lines))
+    r = sh(["linkchecker", "-r", "3", "-t", "10", "--timeout", "15", "--no-warnings", "--no-status", SITE + "/"], 1500)
+    text = (r.stdout or "") + (r.stderr or "")
+    m = re.search(r"(\d+) links? in (\d+) URLs? checked\. (\d+) warnings? found\. (\d+) errors? found", text)
+    if not m:
+        save("failed", {"error": text[-300:]}, text[-200000:])
+        return
+    links, urls, warns, errs = (int(x) for x in m.groups())
+    save("done", {"checked": links, "urls": urls, "broken": errs}, text[-800000:])
 
 
 def siteone():
