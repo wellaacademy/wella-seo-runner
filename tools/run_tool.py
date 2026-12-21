@@ -21,10 +21,14 @@ def lighthouse():
     report = {}
     for strat in ("mobile", "desktop"):
         cmd = ["npx", "--yes", "lighthouse@12", SITE + "/", "--output=json", "--output-path=out/lh-%s.json" % strat,
-               "--chrome-flags=--headless=new --no-sandbox", "--quiet", "--only-categories=performance,seo,accessibility,best-practices"]
+               "--chrome-flags=--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage", "--max-wait-for-load=60000", "--quiet", "--only-categories=performance,seo,accessibility,best-practices"]
         if strat == "desktop":
             cmd.append("--preset=desktop")
-        r = sh(cmd, 600)
+        try:
+            r = sh(cmd, 420)
+        except subprocess.TimeoutExpired:
+            out[strat] = {"error": "timeout"}
+            continue
         try:
             j = json.load(open("out/lh-%s.json" % strat, encoding="utf-8"))
         except Exception:
