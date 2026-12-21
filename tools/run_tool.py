@@ -3,6 +3,7 @@ import csv, glob, io, json, os, re, shutil, subprocess, sys
 
 TOOL = os.environ["TOOL"].strip().lower()
 SITE = os.environ["SITE"].rstrip("/")
+UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 os.makedirs("out", exist_ok=True)
 if not re.match(r"^https?://[A-Za-z0-9.-]+(:\d+)?$", SITE):
     sys.exit("bad site")
@@ -21,7 +22,7 @@ def lighthouse():
     report = {}
     for strat in ("mobile", "desktop"):
         cmd = ["npx", "--yes", "lighthouse@12", SITE + "/", "--output=json", "--output-path=out/lh-%s.json" % strat,
-               "--chrome-flags=--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage", "--max-wait-for-load=60000", "--quiet", "--only-categories=performance,seo,accessibility,best-practices"]
+               "--chrome-flags=--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --user-agent=" + UA, "--emulated-user-agent=" + UA, "--max-wait-for-load=60000", "--quiet", "--only-categories=performance,seo,accessibility,best-practices"]
         if strat == "desktop":
             cmd.append("--preset=desktop")
         try:
