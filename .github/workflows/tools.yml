@@ -1,0 +1,34 @@
+name: SEO tools
+on:
+  workflow_dispatch:
+    inputs:
+      tool: { description: "lighthouse | linkchecker | siteone", required: true }
+      site: { description: "Site origin, e.g. https://example.com", required: true }
+      run_id: { description: "tool_runs id", required: true }
+      token: { description: "one-time ingest token", required: true }
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Run tool
+        id: run
+        continue-on-error: true
+        env:
+          TOOL: ${{ inputs.tool }}
+          SITE: ${{ inputs.site }}
+        run: python tools/run_tool.py
+      - name: Send result to dashboard
+        if: always()
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          TOKEN: ${{ inputs.token }}
+          STEP_OUTCOME: ${{ steps.run.outcome }}
+        run: python tools/ingest.py
