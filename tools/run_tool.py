@@ -49,7 +49,7 @@ def linkchecker():
     sh([sys.executable, "-m", "pip", "install", "--quiet", "linkchecker"], 300)
     r = sh(["linkchecker", "-r", "3", "-t", "10", "--timeout", "15", "--no-warnings", "--no-status", SITE + "/"], 1500)
     text = (r.stdout or "") + (r.stderr or "")
-    m = re.search(r"(\d+) links? in (\d+) URLs? checked\. (\d+) warnings? found\. (\d+) errors? found", text)
+    m = re.search(r"(\d+) links? in (\d+) URLs? checked\.\s*(\d+) warnings? found.*?(\d+) errors? found", text, re.S)
     if not m:
         save("failed", {"error": text[-300:]}, text[-200000:])
         return
