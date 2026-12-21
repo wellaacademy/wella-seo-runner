@@ -30,6 +30,9 @@ def lighthouse():
         except Exception:
             out[strat] = {"error": (r.stderr or r.stdout)[-300:]}
             continue
+        if j.get("runtimeError"):
+            out[strat] = {"error": "%s: %s" % (j["runtimeError"].get("code"), (j["runtimeError"].get("message") or "")[:200]), "finalUrl": j.get("finalDisplayedUrl")}
+            continue
         cats = {k: round((v.get("score") or 0) * 100) for k, v in j["categories"].items()}
         a = j["audits"]
         g = lambda k: (a.get(k) or {}).get("displayValue")
@@ -60,16 +63,35 @@ def linkchecker():
 
 
 def siteone():
-    shutil.rmtree("out/s1", ignore_errors=True)
+    import urllib.request
+    tok = os.environ.get("GITHUB_TOKEN", "")
+    req = urllib.request.Request("https://api.github.com/repos/janreges/siteone-crawler/releases/latest", headers={"Authorization": "Bearer " + tok, "User-Agent": "wella"})
+    rel = json.load(urllib.request.urlopen(req, timeout=60))
+    url = next(a["browser_download_url"] for a in rel["assets"] if a["name"].endswith("linux-x64.tar.gz"))
     os.makedirs("out/s1", exist_ok=True)
-    r = sh(["docker", "run", "--rm", "-v", os.getcwd() + "/out/s1:/out", "janreges/siteone-crawler:latest", "--url=" + SITE + "/", "--output=text",
-            "--no-color", "--max-reqs-per-sec=5", "--workers=2", "--timeout=15", "--max-visited-urls=300", "--output-html-report=/out/report.html"], 1500)
+    sh(["bash", "-c", "curl -sL '%s' | tar -xz -C out/s1" % url], 300)
+    binp = None
+    for root, _, files in os.walk("out/s1"):
+        for f in files:
+            if f == "siteone-crawler":
+                binp = os.path.join(root, f)
+    if not binp:
+        save("failed", {"error": "binary not found in release " + rel.get("tag_name", "")})
+        return
+    os.chmod(binp, 0o755)
+    base = [binp, "--url=" + SITE + "/", "--output=text", "--no-color"]
+    r = sh(base + ["--max-reqs-per-sec=5", "--workers=2", "--timeout=15", "--max-visited-urls=300"], 1500)
     text = (r.stdout or "") + (r.stderr or "")
+    if r.returncode != 0 and re.search(r"(?i)unknown|unrecognized|invalid option|usage", text):
+        r = sh(base, 1500)
+        text = (r.stdout or "") + (r.stderr or "")
     text = re.sub(r"\x1b\[[0-9;]*m", "", text)
-    summary = {"exit": r.returncode, "bytes": len(text)}
-    m = re.search(r"Total execution time[^\n]*", text)
+    summary = {"exit": r.returncode, "bytes": len(text), "version": rel.get("tag_name")}
+    m = re.search(r"(?i)total execution time[^\n]*", text)
     if m:
-        summary["time"] = m.group(0).strip()
+        summary["time"] = m.group(0).strip()[:120]
+    if r.returncode != 0 or not text.strip():
+        summary["error"] = text[-300:]
     save("done" if r.returncode == 0 and text.strip() else "failed", summary, text[-800000:])
 
 

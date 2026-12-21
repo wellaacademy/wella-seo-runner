@@ -24,6 +24,7 @@ jobs:
         env:
           TOOL: ${{ inputs.tool }}
           SITE: ${{ inputs.site }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python tools/run_tool.py
       - name: Send result to dashboard
         if: always()
