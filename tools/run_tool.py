@@ -44,7 +44,7 @@ def lighthouse():
 
 def linkchecker():
     sh([sys.executable, "-m", "pip", "install", "--quiet", "linkchecker"], 300)
-    sh(["linkchecker", "-r", "3", "-t", "10", "--timeout", "15", "--no-warnings", "-F", "csv/out/links.csv", SITE + "/"], 1500)
+    r = sh(["linkchecker", "-r", "3", "-t", "10", "--timeout", "15", "--no-warnings", "-F", "csv/utf-8/out/links.csv", SITE + "/"], 1500)
     rows = []
     try:
         txt = "\n".join(l for l in open("out/links.csv", encoding="utf-8", errors="replace") if not l.startswith("#") and l.strip())
@@ -53,6 +53,8 @@ def linkchecker():
         pass
     bad = [r for r in rows if (r.get("valid") or "").strip().lower() in ("false", "0")]
     summary = {"checked": len(rows), "broken": len(bad)}
+    if not rows:
+        summary["error"] = ((r.stderr or "") + (r.stdout or ""))[-400:]
     lines = ["%s  <-  %s  (%s)" % (r.get("urlname"), r.get("parentname"), (r.get("result") or "").strip()) for r in bad[:500]]
     save("done" if rows else "failed", summary, "\n".join(lines))
 
