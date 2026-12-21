@@ -87,5 +87,5 @@ create table if not exists public.projects (id text primary key, name text not n
 insert into public.projects (id, name, site) values
  ('wella', 'Wella International', 'https://wellainternational.com'),
  ('gulf', 'Gulf Courses', 'https://gulfcourses.online'),
- ('hesatak', 'Hesatak', 'https://hesatak.online') on conflict do nothing;
+ ('hissatak', 'Hissatak', 'https://hissatak.online') on conflict do nothing;
 create index if not exists runs_site_started on public.runs (site, started_at desc);
