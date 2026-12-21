@@ -1,0 +1,183 @@
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); };
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  var L = {
+    ar: { home: "الرئيسية", crawler: "الزاحف المدمج", tools: "الأدوات", library: "مكتبة الأدوات", reports: "التقارير", projects: "المشاريع", out: "خروج",
+      crawlNow: "ابدأ الزحف الآن", runAll: "تشغيل كل الأدوات", runOne: "تشغيل أداة واحدة", running: "يوجد زحف قيد التشغيل", started: "بدأ الزحف", already: "يوجد زحف قيد التشغيل بالفعل",
+      pages: "صفحات", errors: "أخطاء 4xx/5xx", redirects: "تحويلات", avgms: "متوسط الاستجابة (ms)", score: "متوسط الدرجة", last: "آخر زحف", noRun: "لا يوجد زحف بعد. اضغط «ابدأ الزحف الآن».",
+      fixes: "خطة الإصلاح", issues: "المشاكل حسب النوع", checks: "فحوص الموقع", slow: "أبطأ الصفحات", worst: "أضعف الصفحات", trend: "التطور", psi: "PageSpeed", psiOff: "أضف مفتاح PSI_KEY لتظهر درجات جوجل.",
+      ok: "سليم", open: "مفتوح", solution: "الحل", cloud: "يعمل في السحابة", github: "يحتاج ربط GitHub", local: "يعمل على جهازك", soon: "قيد الإضافة",
+      allNote: "الزاحف المدمج يعمل الآن. الأدوات الخارجية (Lighthouse وSiteOne وغيرها) تحتاج ربط GitHub أولاً.", search: "بحث في المكتبة", all: "الكل", repo: "المستودع", howto: "طريقة الاستخدام",
+      dlCsv: "تنزيل CSV", dlJson: "تنزيل JSON", dlZip: "تنزيل كل التقارير (ZIP)", zipNote: "يضم آخر تقرير لكل مشروع في مجلد واحد.", none: "لا توجد تقارير بعد", add: "إضافة مشروع", name: "الاسم", site: "عنوان الموقع", save: "حفظ", saved: "تمت الإضافة", fail: "تعذر التنفيذ",
+      statusTitle: "حالة الأدوات", date: "التاريخ", more: "فتح" },
+    eg: { home: "الرئيسية", crawler: "الزاحف المدمج", tools: "الأدوات", library: "مكتبة الأدوات", reports: "التقارير", projects: "المشاريع", out: "خروج",
+      crawlNow: "ابدأ الزحف دلوقتي", runAll: "شغّل كل الأدوات", runOne: "شغّل أداة واحدة", running: "في زحف شغّال", started: "الزحف بدأ", already: "في زحف شغّال بالفعل",
+      pages: "صفحات", errors: "أخطاء 4xx/5xx", redirects: "تحويلات", avgms: "متوسط الاستجابة (ms)", score: "متوسط الدرجة", last: "آخر زحف", noRun: "لسه مفيش زحف. دوس «ابدأ الزحف دلوقتي».",
+      fixes: "خطة الإصلاح", issues: "المشاكل حسب النوع", checks: "فحوص الموقع", slow: "أبطأ الصفحات", worst: "أضعف الصفحات", trend: "التطور", psi: "PageSpeed", psiOff: "ضيف مفتاح PSI_KEY عشان تظهر درجات جوجل.",
+      ok: "سليم", open: "مفتوح", solution: "الحل", cloud: "شغّال في السحابة", github: "محتاج ربط GitHub", local: "بيشتغل على جهازك", soon: "لسه هتتضاف",
+      allNote: "الزاحف المدمج شغّال دلوقتي. الأدوات الخارجية (Lighthouse وSiteOne وغيرها) محتاجة ربط GitHub الأول.", search: "دوّر في المكتبة", all: "الكل", repo: "المستودع", howto: "إزاي تستخدمها",
+      dlCsv: "نزّل CSV", dlJson: "نزّل JSON", dlZip: "نزّل كل التقارير (ZIP)", zipNote: "فيه آخر تقرير لكل مشروع في فولدر واحد.", none: "مفيش تقارير لسه", add: "ضيف مشروع", name: "الاسم", site: "عنوان الموقع", save: "حفظ", saved: "اتضاف", fail: "ماتنفذش",
+      statusTitle: "حالة الأدوات", date: "التاريخ", more: "افتح" },
+    en: { home: "Home", crawler: "Built-in crawler", tools: "Tools", library: "Tools library", reports: "Reports", projects: "Projects", out: "Log out",
+      crawlNow: "Start crawl now", runAll: "Run all tools", runOne: "Run one tool", running: "A crawl is running", started: "Crawl started", already: "A crawl is already running",
+      pages: "Pages", errors: "4xx/5xx errors", redirects: "Redirects", avgms: "Avg response (ms)", score: "Avg score", last: "Last crawl", noRun: "No crawl yet. Press “Start crawl now”.",
+      fixes: "Fix plan", issues: "Issues by type", checks: "Site checks", slow: "Slowest pages", worst: "Weakest pages", trend: "Trend", psi: "PageSpeed", psiOff: "Add a PSI_KEY to see Google scores.",
+      ok: "OK", open: "Open", solution: "Fix", cloud: "Runs in the cloud", github: "Needs GitHub link", local: "Runs on your PC", soon: "Coming",
+      allNote: "The built-in crawler runs now. External tools (Lighthouse, SiteOne, etc.) need GitHub linked first.", search: "Search the library", all: "All", repo: "Repository", howto: "How to use",
+      dlCsv: "Download CSV", dlJson: "Download JSON", dlZip: "Download all reports (ZIP)", zipNote: "Latest report of every project in one folder.", none: "No reports yet", add: "Add project", name: "Name", site: "Site URL", save: "Save", saved: "Added", fail: "Failed",
+      statusTitle: "Tool status", date: "Date", more: "Open" }
+  };
+  // status: cloud | github | local. cat: crawl, perf, geo, aeo, links
+  var TOOLS = [
+    { id: "crawler", n: "Wella Crawler", s: "cloud", c: "crawl", d: { ar: "زاحف مدمج: عناوين، أوصاف، H1، canonical، تحويلات، صور، sitemap، robots وllms.txt.", eg: "زاحف مدمج: عناوين، أوصاف، H1، canonical، تحويلات، صور، sitemap، robots وllms.txt.", en: "Built-in crawler: titles, descriptions, H1, canonical, redirects, images, sitemap, robots and llms.txt." }, u: "" },
+    { id: "psi", n: "PageSpeed Insights", s: "cloud", c: "perf", d: { ar: "درجات جوجل للموبايل واللابتوب (تحتاج PSI_KEY).", eg: "درجات جوجل للموبايل واللابتوب (محتاجة PSI_KEY).", en: "Google scores for mobile and desktop (needs PSI_KEY)." }, u: "https://developers.google.com/speed/docs/insights/v5/get-started" },
+    { id: "lh", n: "Lighthouse", s: "github", c: "perf", d: { ar: "تدقيق أداء وSEO ووصولية بمتصفح حقيقي.", eg: "تدقيق أداء وSEO ووصولية بمتصفح حقيقي.", en: "Performance, SEO and accessibility audit in a real browser." }, u: "https://github.com/GoogleChrome/lighthouse" },
+    { id: "siteone", n: "SiteOne Crawler", s: "github", c: "crawl", d: { ar: "زاحف سريع لفحص جودة الموقع وSEO.", eg: "زاحف سريع لفحص جودة الموقع وSEO.", en: "Fast crawler for site quality and SEO checks." }, u: "https://github.com/janreges/siteone-crawler" },
+    { id: "osc", n: "Open SEO Crawler", s: "github", c: "crawl", d: { ar: "بديل Screaming Frog مع فحص زواحف الذكاء الاصطناعي.", eg: "بديل Screaming Frog مع فحص زواحف الذكاء الاصطناعي.", en: "Screaming Frog alternative with an AI-crawler check." }, u: "https://github.com/puneetindersingh/open-seo-crawler" },
+    { id: "libre", n: "LibreCrawl", s: "github", c: "crawl", d: { ar: "زاحف بواجهة ويب ويدعم JavaScript.", eg: "زاحف بواجهة ويب ويدعم JavaScript.", en: "Web-UI crawler with JavaScript rendering." }, u: "https://github.com/PhialsBasement/LibreCrawl" },
+    { id: "linkchecker", n: "LinkChecker", s: "github", c: "links", d: { ar: "فحص الروابط المكسورة.", eg: "فحص الروابط المكسورة.", en: "Broken-link checker." }, u: "https://github.com/linkchecker/linkchecker" },
+    { id: "geo", n: "GEO/AEO Checker", s: "cloud", c: "geo", d: { ar: "فحص robots للذكاء الاصطناعي وllms.txt ضمن كل زحف.", eg: "فحص robots للذكاء الاصطناعي وllms.txt ضمن كل زحف.", en: "AI-bot robots and llms.txt checks in every crawl." }, u: "" },
+    { id: "geoopt", n: "geo-optimizer-skill", s: "github", c: "geo", d: { ar: "يقيّم جاهزية الموقع لمحركات الإجابة من 0 إلى 100.", eg: "بيقيّم جاهزية الموقع لمحركات الإجابة من 0 لـ100.", en: "Scores AI-search readiness 0–100." }, u: "https://github.com/Auriti-Labs/geo-optimizer-skill" }
+  ];
+  var LIB = [
+    { n: "geo-optimizer-skill", u: "https://github.com/Auriti-Labs/geo-optimizer-skill", c: "geo", d: "Python CLI: scores a site 0-100 on AI-search readiness (GEO/AEO); pip install geo-optimizer-skill.", h: "pip install geo-optimizer-skill" },
+    { n: "awesome-open-geo", u: "https://github.com/AlexjComeau/awesome-open-geo", c: "geo", d: "Curated list of free/open-source GEO tools: audit, llms.txt, AI-crawler access, visibility monitoring.", h: "" },
+    { n: "aeo-toolkit", u: "https://github.com/Advance-Labs/aeo-toolkit", c: "aeo", d: "TypeScript suite of AEO / technical-SEO / AI-visibility tools (audit engine, crawler, MCP servers).", h: "" },
+    { n: "aeo.js", u: "https://github.com/rubenmarcus/aeo.js", c: "aeo", d: "Generates llms.txt, robots.txt, sitemap and JSON-LD; has a check command.", h: "npx aeo.js check --url https://yoursite.com" },
+    { n: "ai-search-visibility-auditor", u: "https://github.com/hamid-digitalmarketer/ai-search-visibility-auditor", c: "geo", d: "Audits AI-crawler access in robots.txt, validates/generates llms.txt.", h: "" },
+    { n: "seo-geo-audit", u: "https://github.com/AlexjComeau/awesome-open-geo", c: "geo", d: "Dependency-free Node crawler combining SEO checks with AI-crawler readiness (listed in awesome-open-geo).", h: "" },
+    { n: "Elmo", u: "https://github.com/AlexjComeau/awesome-open-geo", c: "geo", d: "Self-hosted tracking of how ChatGPT, Claude, Perplexity and Gemini mention your brand (listed in awesome-open-geo).", h: "" },
+    { n: "geo-seo-claude", u: "https://github.com/zubair-trabzada/geo-seo-claude", c: "geo", d: "GEO/SEO skill for Claude Code.", h: "" },
+    { n: "claude-seo", u: "https://github.com/AgriciDaniel/claude-seo", c: "seo", d: "SEO skill/toolkit for Claude Code.", h: "" },
+    { n: "claude-skill-seo-geo-optimizer", u: "https://github.com/199-biotechnologies/claude-skill-seo-geo-optimizer", c: "aeo", d: "SEO/GEO/AEO analysis and optimization skill with schema templates (MIT).", h: "" },
+    { n: "OctopusOn SEO Crawler", u: "https://github.com/octopusOn/seo-crawler", c: "crawl", d: "Free desktop SEO spider with JS rendering, SEO score, AI-bot checks and a CLI.", h: "octopuson-crawler crawl https://yoursite.com" },
+    { n: "SiteOne Crawler", u: "https://github.com/janreges/siteone-crawler", c: "crawl", d: "Fast single-binary crawler for site QA and SEO.", h: "" },
+    { n: "Open SEO Crawler", u: "https://github.com/puneetindersingh/open-seo-crawler", c: "crawl", d: "Self-hosted crawler, XLSX export, AI-crawler checker.", h: "" },
+    { n: "site-audit-seo", u: "https://github.com/viasite/site-audit-seo", c: "crawl", d: "Node CLI SEO audit with Lighthouse presets and CSV/JSON output.", h: "site-audit-seo -u https://yoursite.com --lighthouse" },
+    { n: "SEOnaut", u: "https://github.com/StJudeWasHere/seonaut", c: "crawl", d: "Simple technical SEO audits grouped by severity.", h: "" },
+    { n: "SEOMacroscope", u: "https://github.com/nazuke/SEOMacroscope", c: "crawl", d: "Desktop SEO crawler.", h: "" },
+    { n: "seomcp", u: "https://github.com/ozhehkovski/seomcp", c: "crawl", d: "Docker self-hosted SEO crawler with admin UI, REST API and MCP endpoint.", h: "" },
+    { n: "Lighthouse", u: "https://github.com/GoogleChrome/lighthouse", c: "perf", d: "Google's performance, SEO and accessibility auditor.", h: "npx lighthouse https://yoursite.com" }
+  ];
+  var lang = ls("lang") || "eg", pid = ls("site") || "", projects = [], page = "home", data = null, runId = "", cat = "all", q = "", timer = null;
+  function t(k) { return (L[lang] && L[lang][k]) || L.en[k] || k; }
+  function toast(m) { var e = $("toast"); e.textContent = m; e.classList.remove("hide"); setTimeout(function () { e.classList.add("hide"); }, 3500); }
+  function qs(extra) { return "site=" + encodeURIComponent(pid) + (extra ? "&" + extra : ""); }
+  function api(p, extra) { return fetch(p + "?" + qs(extra)).then(function (r) { return r.json(); }); }
+  function path(u) { return String(u).replace((data && data.site) || "", "") || "/"; }
+  var NAV = [["home", "🏠"], ["crawler", "🕷️"], ["tools", "🧰"], ["library", "📚"], ["reports", "📁"], ["projects", "🌐"]];
+  function chrome() {
+    var rtl = lang !== "en"; document.documentElement.dir = rtl ? "rtl" : "ltr"; document.documentElement.lang = rtl ? "ar" : "en";
+    $("lang").value = lang; $("out").textContent = t("out");
+    $("proj").innerHTML = projects.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === pid ? " selected" : "") + ">" + esc(p.name) + "</option>"; }).join("");
+    $("side").innerHTML = NAV.map(function (n) { return '<a data-p="' + n[0] + '" class="' + (page === n[0] ? "on" : "") + '">' + n[1] + " " + esc(t(n[0])) + "</a>"; }).join("");
+  }
+  function kpi(l, v) { return '<div class="kpi"><b>' + (v == null ? "—" : esc(v)) + "</b><span>" + esc(l) + "</span></div>"; }
+  function badge(s) { return '<span class="tag ' + (s === "cloud" ? "ok" : s === "github" ? "warn" : "na") + '">' + esc(t(s)) + "</span>"; }
+  function trend(h) {
+    if (h.length < 2) return "<small>—</small>";
+    var W = 360, H = 110, P = 16, mx = Math.max.apply(null, h.map(function (x) { return Math.max(x.pages, x.issues); })) || 1;
+    function line(k, c) { return '<polyline fill="none" stroke="' + c + '" stroke-width="2.5" points="' + h.map(function (x, i) { return (P + i * (W - 2 * P) / (h.length - 1)).toFixed(1) + "," + (H - P - x[k] / mx * (H - 2 * P)).toFixed(1); }).join(" ") + '"/>'; }
+    return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%">' + line("pages", "#14b8a6") + line("issues", "#ef4444") + "</svg>";
+  }
+  function summary(cb) { api("/api/summary", runId ? "run=" + runId : "").then(function (d) { data = d; cb && cb(); }).catch(function () { toast(t("fail")); }); }
+  function runNow() { return fetch("/api/run-now?" + qs(), { method: "POST" }).then(function (r) { return r.json(); }).then(function (r) { toast(r.started ? t("started") : t("already")); summary(draw); }); }
+  function progress() { var a = data && data.active; if (!a) return ""; var c = a.counts, tot = c.todo + c.doing + c.done; return '<div class="prog">🔄 ' + esc(t("running")) + ": " + c.done + "/" + tot + "</div>"; }
+  function kpis(r) { var s = r.totals; return '<section class="kpis">' + kpi(t("pages"), s.pages) + kpi(t("errors"), s.errors) + kpi(t("redirects"), s.redirects) + kpi(t("avgms"), s.avg_ms) + kpi(t("score"), s.avg_score) + kpi(t("last"), new Date(r.run.started_at).toLocaleString(lang === "en" ? "en-GB" : "ar-EG")) + "</section>"; }
+  function pHome() {
+    var r = data && data.report, h = '<h1>' + esc(t("home")) + " — " + esc((projects.filter(function (p) { return p.id === pid; })[0] || {}).name || "") + "</h1>" + progress();
+    h += '<div class="card"><div class="row"><button class="btn primary" data-a="crawl"' + (data && data.active ? " disabled" : "") + ">▶ " + esc(t("crawlNow")) + '</button><button class="btn" data-a="all">⚡ ' + esc(t("runAll")) + '</button><button class="btn" data-p="tools">🧰 ' + esc(t("runOne")) + "</button></div><p>" + esc(t("allNote")) + "</p></div>";
+    h += r ? kpis(r) : '<div class="card">' + esc(t("noRun")) + "</div>";
+    h += '<div class="card"><h2>' + esc(t("statusTitle")) + '</h2><div class="row">' + TOOLS.map(function (x) { return "<span>" + esc(x.n) + " " + badge(x.id === "psi" && r && r.psi.length ? "cloud" : x.s) + "</span>"; }).join(" ") + "</div></div>";
+    return h;
+  }
+  function pCrawler() {
+    var r = data && data.report, h = '<div class="row"><h1>' + esc(t("crawler")) + '</h1><select id="runSel">' + (data ? data.history.slice().reverse().map(function (x) { return '<option value="' + x.id + '"' + (r && x.id === r.run.id ? " selected" : "") + ">" + new Date(x.at).toLocaleDateString(lang === "en" ? "en-GB" : "ar-EG") + "</option>"; }).join("") : "") + '</select><button class="btn primary" data-a="crawl"' + (data && data.active ? " disabled" : "") + ">▶ " + esc(t("crawlNow")) + "</button></div>" + progress();
+    if (!r) return h + '<div class="card">' + esc(t("noRun")) + "</div>";
+    h += kpis(r);
+    h += '<section class="cols"><div class="card"><h2>' + esc(t("fixes")) + "</h2>" + r.fixes.map(function (f) { return '<div class="fix"><h3><span class="tag ' + (f.state === "ok" ? "ok" : "open") + '">' + esc(f.state === "ok" ? t("ok") : f.count ? f.count : t("open")) + "</span> " + esc(f.title) + "</h3>" + (f.state === "open" ? "<p><b>" + esc(t("solution")) + ":</b> " + esc(f.how) + "</p>" : "") + (f.detail ? "<p>" + esc(f.detail) + "</p>" : "") + "</div>"; }).join("") + "</div>";
+    h += '<div class="card"><h2>' + esc(t("trend")) + "</h2>" + trend(data.history) + "<h2>" + esc(t("psi")) + "</h2>" + (r.psi.length ? "<table>" + r.psi.map(function (p) { return "<tr><td>" + esc(p.strategy) + "</td><td>" + p.performance + "</td><td>" + p.seo + "</td><td>" + p.accessibility + "</td><td>" + p.best_practices + "</td></tr>"; }).join("") + "</table>" : "<small>" + esc(t("psiOff")) + "</small>") + "</div></section>";
+    h += '<section class="cols"><div class="card"><h2>' + esc(t("issues")) + "</h2><table>" + r.issues.map(function (i) { return "<tr><td><b>" + esc(i.label) + "</b></td><td>" + i.count + '</td><td class="u">' + esc(i.examples.slice(0, 2).map(path).join("  ")) + "</td></tr>"; }).join("") + "</table></div>";
+    h += '<div class="card"><h2>' + esc(t("checks")) + "</h2>" + r.checks.map(function (c) { return '<div class="chk"><span class="tag ' + (c.ok === true ? "ok" : c.ok === false ? "open" : "na") + '">' + (c.ok === true ? "✓" : c.ok === false ? "✗" : "ℹ") + "</span><span>" + esc(c.detail) + "</span></div>"; }).join("") + "<h2>" + esc(t("slow")) + '</h2><table>' + r.slowest.map(function (s) { return '<tr><td class="u">' + esc(path(s.url)) + "</td><td>" + s.ms + "ms</td></tr>"; }).join("") + "</table></div></section>";
+    h += '<div class="card"><h2>' + esc(t("worst")) + "</h2><table>" + r.worst.map(function (s) { return '<tr><td class="u">' + esc(path(s.url)) + "</td><td>" + s.score + "</td><td>" + esc((s.issues || []).join(", ")) + "</td></tr>"; }).join("") + "</table></div>";
+    return h;
+  }
+  function pTools() {
+    return "<h1>" + esc(t("tools")) + '</h1><div class="tools">' + TOOLS.map(function (x) { return '<div class="tool"><h3>' + esc(x.n) + "</h3>" + badge(x.s) + "<p>" + esc(x.d[lang === "ar" ? "ar" : lang === "eg" ? "eg" : "en"]) + "</p>" + (x.s === "cloud" && (x.id === "crawler" || x.id === "geo") ? '<button class="btn primary" data-a="crawl">▶ ' + esc(t("crawlNow")) + "</button>" : x.u ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(x.u) + '">' + esc(t("repo")) + "</a>" : "") + "</div>"; }).join("") + "</div>";
+  }
+  var CATS = ["all", "geo", "aeo", "seo", "crawl", "perf"];
+  function pLibrary() {
+    var items = LIB.filter(function (x) { return (cat === "all" || x.c === cat) && (!q || (x.n + x.d).toLowerCase().indexOf(q.toLowerCase()) >= 0); });
+    return "<h1>" + esc(t("library")) + '</h1><div class="row"><input id="q" placeholder="' + esc(t("search")) + '" value="' + esc(q) + '">' + CATS.map(function (c) { return '<button class="btn' + (c === cat ? " primary" : "") + '" data-c="' + c + '">' + (c === "all" ? esc(t("all")) : c.toUpperCase()) + "</button>"; }).join("") + '</div><div class="tools">' + items.map(function (x) { return '<div class="tool"><h3>' + esc(x.n) + '</h3><span class="tag na">' + x.c.toUpperCase() + "</span><p>" + esc(x.d) + "</p>" + (x.h ? '<p dir="ltr"><code>' + esc(x.h) + "</code></p>" : "") + '<a class="lnk" target="_blank" rel="noopener" href="' + esc(x.u) + '">' + esc(t("repo")) + " ↗</a></div>"; }).join("") + "</div>";
+  }
+  var reps = null;
+  function pReports() {
+    var h = "<h1>" + esc(t("reports")) + '</h1><div class="card"><button class="btn primary" data-a="zip">⬇ ' + esc(t("dlZip")) + "</button><p>" + esc(t("zipNote")) + "</p></div>";
+    if (!reps) return h;
+    return h + '<div class="card">' + (reps.length ? "<table>" + reps.map(function (x) { return "<tr><td>" + new Date(x.at).toLocaleString(lang === "en" ? "en-GB" : "ar-EG") + "</td><td>" + x.pages + " / " + x.issues + '</td><td><a class="lnk" href="/api/export.csv?' + qs("run=" + x.id) + '">' + esc(t("dlCsv")) + '</a></td><td><a class="lnk" href="/api/report.json?' + qs("run=" + x.id) + '">' + esc(t("dlJson")) + "</a></td></tr>"; }).join("") + "</table>" : esc(t("none"))) + "</div>";
+  }
+  function pProjects() {
+    return "<h1>" + esc(t("projects")) + '</h1><div class="card"><table>' + projects.map(function (p) { return "<tr><td><b>" + esc(p.name) + '</b></td><td class="u">' + esc(p.site) + "</td></tr>"; }).join("") + '</table></div><div class="card"><h2>' + esc(t("add")) + '</h2><div class="row"><input id="pn" placeholder="' + esc(t("name")) + '"><input id="ps" placeholder="https://example.com" dir="ltr"><button class="btn primary" data-a="addp">' + esc(t("save")) + "</button></div></div>";
+  }
+  function draw() {
+    chrome(); var m = $("main");
+    var f = { home: pHome, crawler: pCrawler, tools: pTools, library: pLibrary, reports: pReports, projects: pProjects }[page] || pHome;
+    var keep = document.activeElement && document.activeElement.id === "q";
+    m.innerHTML = f(); if (keep && $("q")) { var e = $("q"); e.focus(); e.setSelectionRange(e.value.length, e.value.length); }
+  }
+  function go(p) { page = p; $("side").classList.remove("open"); if (p === "reports") { reps = null; api("/api/reports").then(function (d) { reps = d.runs; draw(); }); } draw(); }
+  // minimal ZIP (store) writer
+  var CT = (function () { var c = [], n, k; for (n = 0; n < 256; n++) { var x = n; for (k = 0; k < 8; k++) x = x & 1 ? 0xEDB88320 ^ (x >>> 1) : x >>> 1; c[n] = x >>> 0; } return c; })();
+  function crc(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], cd = [], off = 0;
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), d = f.data, cr = crc(d), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, cr, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+      parts.push(new Uint8Array(h.buffer), nm, d);
+      var c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, cr, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      cd.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + d.length;
+    });
+    var csz = cd.reduce(function (a, b) { return a + b.length; }, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cd, [new Uint8Array(e.buffer)]), { type: "application/zip" });
+  }
+  function downloadAll() {
+    toast("…"); var files = [], enc = new TextEncoder(), day = new Date().toISOString().slice(0, 10);
+    Promise.all(projects.map(function (p) {
+      return fetch("/api/reports?site=" + encodeURIComponent(p.id)).then(function (r) { return r.json(); }).then(function (d) {
+        var run = d.runs[0]; if (!run) return;
+        var u = "site=" + encodeURIComponent(p.id) + "&run=" + run.id;
+        return Promise.all([fetch("/api/export.csv?" + u).then(function (r) { return r.arrayBuffer(); }), fetch("/api/report.json?" + u).then(function (r) { return r.arrayBuffer(); })]).then(function (a) {
+          files.push({ name: "seo-reports-" + day + "/" + p.id + "/pages.csv", data: new Uint8Array(a[0]) }, { name: "seo-reports-" + day + "/" + p.id + "/report.json", data: new Uint8Array(a[1]) });
+        });
+      });
+    })).then(function () {
+      if (!files.length) return toast(t("none"));
+      var a = document.createElement("a"); a.href = URL.createObjectURL(zip(files)); a.download = "seo-reports-" + day + ".zip"; document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function () { toast(t("fail")); });
+  }
+  document.addEventListener("click", function (ev) {
+    var e = ev.target.closest("[data-p],[data-a],[data-c]"); if (!e) return;
+    if (e.dataset.p) go(e.dataset.p);
+    else if (e.dataset.c) { cat = e.dataset.c; draw(); }
+    else if (e.dataset.a === "crawl") runNow();
+    else if (e.dataset.a === "all") { toast(t("allNote")); runNow(); }
+    else if (e.dataset.a === "zip") downloadAll();
+    else if (e.dataset.a === "addp") {
+      fetch("/api/projects", { method: "POST", body: JSON.stringify({ name: $("pn").value, site: $("ps").value }) }).then(function (r) { return r.json(); }).then(function (r) { if (r.error) return toast(t("fail")); toast(t("saved")); boot(); }).catch(function () { toast(t("fail")); });
+    }
+  });
+  document.addEventListener("input", function (ev) { if (ev.target.id === "q") { q = ev.target.value; draw(); } });
+  document.addEventListener("change", function (ev) {
+    var id = ev.target.id;
+    if (id === "lang") { lang = ev.target.value; ls("lang", lang); draw(); }
+    else if (id === "proj") { pid = ev.target.value; ls("site", pid); runId = ""; data = null; draw(); summary(draw); }
+    else if (id === "runSel") { runId = ev.target.value; summary(draw); }
+  });
+  $("menu").onclick = function () { $("side").classList.toggle("open"); };
+  function boot() { api("/api/projects").then(function (d) { projects = d.projects || []; if (!projects.some(function (p) { return p.id === pid; })) pid = projects[0] ? projects[0].id : ""; draw(); summary(draw); }); }
+  boot(); setInterval(function () { if (!document.hidden && (page === "home" || page === "crawler") && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) summary(draw); }, 20000);
+})();

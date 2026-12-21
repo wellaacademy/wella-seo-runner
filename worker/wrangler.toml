@@ -1,0 +1,20 @@
+name = "wella-seo"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+# The Worker is reached only through the login gate (service binding), so keep workers.dev OFF.
+workers_dev = false
+preview_urls = false
+# routes = [{ pattern = "seo.example.com", custom_domain = true }]
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html", "**/*.css", "**/*.txt"]
+fallthrough = false
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[vars]
+SITE = "https://wellainternational.com"
+# secrets: SUPABASE_URL, SUPABASE_KEY (anon key), WORKER_TOKEN (matches private.app_secret), DASH_TOKEN (dashboard link ?k=...), PSI_KEY (optional)
+#   or instead of DASH_TOKEN: ACCESS_AUD + ACCESS_TEAM (Cloudflare Access)

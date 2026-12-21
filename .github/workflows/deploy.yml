@@ -1,0 +1,20 @@
+name: Deploy dashboard Worker
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", "tests/**", "package.json"]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - name: Deploy with Wrangler
+        working-directory: worker
+        run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: b7d3b4b5199e1ec4c116762ad2ba0ea4

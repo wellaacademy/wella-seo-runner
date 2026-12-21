@@ -1,0 +1,1 @@
+{ "name": "wella-seo-cloud", "private": true, "type": "module", "scripts": { "test": "node --test tests/worker.test.js", "deploy": "cd worker && npx wrangler deploy", "dev": "cd worker && npx wrangler dev" } }
