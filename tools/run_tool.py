@@ -95,4 +95,47 @@ def siteone():
     save("done" if r.returncode == 0 and text.strip() else "failed", summary, text[-800000:])
 
 
-{"lighthouse": lighthouse, "linkchecker": linkchecker, "siteone": siteone}[TOOL]()
+def geo():
+    sh([sys.executable, "-m", "pip", "install", "--quiet", "geo-optimizer-skill"], 400)
+    r = sh(["geo", "audit", "--url", SITE + "/", "--format", "json"], 900)
+    out = r.stdout or ""
+    summary, report = {}, out
+    try:
+        j = json.loads(out[out.index("{"):])
+        summary = {"score": j.get("score"), "band": j.get("band")}
+        report = json.dumps(j, ensure_ascii=False, indent=1)
+    except Exception:
+        r = sh(["geo", "audit", "--url", SITE + "/"], 900)
+        report = re.sub(r"\x1b\[[0-9;]*m", "", (r.stdout or "") + (r.stderr or ""))
+        m = re.search(r"(\d{1,3})\s*/\s*100", report)
+        if m:
+            summary = {"score": int(m.group(1))}
+    if summary.get("score") is None:
+        summary["error"] = report[-300:]
+    save("done" if summary.get("score") is not None else "failed", summary, report[-800000:])
+
+
+def osc():
+    sh(["git", "clone", "--depth", "1", "https://github.com/puneetindersingh/open-seo-crawler.git", "out/osc"], 180)
+    sh([sys.executable, "-m", "venv", "out/osc/venv"], 120)
+    py = "out/osc/venv/bin/python3"
+    sh([py, "-m", "pip", "install", "--quiet", "-r", "out/osc/requirements.txt"], 900)
+    r = sh([py, "out/osc/osc.py", "crawl", SITE + "/", "--max-pages", "200", "--json"], 1500)
+    text = (r.stdout or "") + (r.stderr or "")
+    summary = {"exit": r.returncode}
+    try:
+        j = json.loads((r.stdout or "")[(r.stdout or "").index("{"):])
+        for k, v in j.items():
+            if isinstance(v, (int, float, str)) and len(str(v)) < 80:
+                summary[k] = v
+        text = json.dumps(j, ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+    b = sh([py, "out/osc/osc.py", "bots", SITE + "/"], 300)
+    text += "\n\n=== AI crawler readability ===\n" + (b.stdout or "") + (b.stderr or "")
+    if r.returncode != 0:
+        summary["error"] = ((r.stderr or "") + (r.stdout or ""))[-300:]
+    save("done" if r.returncode == 0 else "failed", summary, text[-800000:])
+
+
+{"lighthouse": lighthouse, "linkchecker": linkchecker, "siteone": siteone, "geo": geo, "osc": osc}[TOOL]()

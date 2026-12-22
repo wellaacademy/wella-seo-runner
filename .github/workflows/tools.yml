@@ -2,7 +2,7 @@ name: SEO tools
 on:
   workflow_dispatch:
     inputs:
-      tool: { description: "lighthouse | linkchecker | siteone", required: true }
+      tool: { description: "lighthouse | linkchecker | siteone | geo | osc", required: true }
       site: { description: "Site origin, e.g. https://example.com", required: true }
       run_id: { description: "tool_runs id", required: true }
       token: { description: "one-time ingest token", required: true }
