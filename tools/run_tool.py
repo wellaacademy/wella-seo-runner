@@ -143,6 +143,17 @@ def osc():
         pass
     b = sh([py, "out/osc/osc.py", "bots", SITE + "/"], 300)
     text += "\n\n=== AI crawler readability ===\n" + (b.stdout or "") + (b.stderr or "")
+    pc = None
+    try:
+        pc = j["status"]["pages_crawled"]
+        summary["pages"] = pc
+    except Exception:
+        pass
+    if r.returncode == 0 and pc is not None and pc < 2:
+        summary["error"] = "الموقع رفض الاتصال من سيرفرات GitHub (زحف صفحة واحدة فقط)"
+        save("failed", summary, text[-800000:])
+        srv.terminate()
+        return
     if r.returncode != 0:
         summary["error"] = ((r.stderr or "") + (r.stdout or ""))[-300:]
     srv.terminate()
