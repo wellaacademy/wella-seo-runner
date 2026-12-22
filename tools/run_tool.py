@@ -120,6 +120,16 @@ def osc():
     sh([sys.executable, "-m", "venv", "out/osc/venv"], 120)
     py = "out/osc/venv/bin/python3"
     sh([py, "-m", "pip", "install", "--quiet", "-r", "out/osc/requirements.txt"], 900)
+    srv = subprocess.Popen([py, "out/osc/app.py"], cwd="out/osc", stdout=open("out/osc.log", "w"), stderr=subprocess.STDOUT)
+    import time, urllib.request
+    for _ in range(60):
+        try:
+            urllib.request.urlopen("http://127.0.0.1:5002/", timeout=3)
+            break
+        except Exception as e:
+            if getattr(e, "code", None):
+                break
+            time.sleep(2)
     r = sh([py, "out/osc/osc.py", "crawl", SITE + "/", "--max-pages", "200", "--json"], 1500)
     text = (r.stdout or "") + (r.stderr or "")
     summary = {"exit": r.returncode}
@@ -135,6 +145,7 @@ def osc():
     text += "\n\n=== AI crawler readability ===\n" + (b.stdout or "") + (b.stderr or "")
     if r.returncode != 0:
         summary["error"] = ((r.stderr or "") + (r.stdout or ""))[-300:]
+    srv.terminate()
     save("done" if r.returncode == 0 else "failed", summary, text[-800000:])
 
 
