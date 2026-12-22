@@ -118,9 +118,9 @@ def geo():
 def osc():
     sh(["git", "clone", "--depth", "1", "https://github.com/puneetindersingh/open-seo-crawler.git", "out/osc"], 180)
     sh([sys.executable, "-m", "venv", "out/osc/venv"], 120)
-    py = "out/osc/venv/bin/python3"
+    py = os.path.abspath("out/osc/venv/bin/python3")
     sh([py, "-m", "pip", "install", "--quiet", "-r", "out/osc/requirements.txt"], 900)
-    srv = subprocess.Popen([py, "out/osc/app.py"], cwd="out/osc", stdout=open("out/osc.log", "w"), stderr=subprocess.STDOUT)
+    srv = subprocess.Popen([py, "app.py"], cwd="out/osc", stdout=open("out/osc.log", "w"), stderr=subprocess.STDOUT)
     import time, urllib.request
     for _ in range(60):
         try:
